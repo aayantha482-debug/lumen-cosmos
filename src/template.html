@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>{{TITLE}}</title>
+<style>
+  :root {
+    --accent: {{ACCENT}};
+    --accent-soft: {{ACCENT_SOFT}};
+    --ink: rgba(255, 255, 255, 0.92);
+    --ink-dim: rgba(255, 255, 255, 0.55);
+    --serif: "Cormorant Garamond", "Playfair Display", "Didot", "Bodoni MT", "Georgia", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+    --sans: "Helvetica Neue", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+
+  .layer { position: fixed; pointer-events: none; z-index: 2; transition: opacity 1.2s ease; }
+
+  /* —— code —— */
+  .code {
+    left: clamp(20px, 3.2vw, 56px); top: clamp(20px, 4vh, 52px);
+    font: 400 clamp(10px, 0.72vw, 12px)/1.85 var(--mono);
+    color: rgba(255, 255, 255, 0.34);
+    letter-spacing: 0.02em;
+  }
+  .code .file { color: rgba(255,255,255,0.5); margin-bottom: 0.8em; display: flex; align-items: center; gap: 0.7em; }
+  .code .file::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .code .ln { display: inline-block; width: 2.4em; color: rgba(255,255,255,0.16); user-select: none; }
+  .code .k { color: var(--accent-soft); }
+  .code .s { color: rgba(255,255,255,0.62); }
+  .code .c { color: rgba(255,255,255,0.22); font-style: italic; }
+  .code .caret { display: inline-block; width: 0.55em; height: 1.1em; vertical-align: -0.2em; background: var(--accent); opacity: 0.8; animation: blink 1.05s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* —— title —— */
+  .title {
+    {{TITLE_POS}}
+    text-align: {{TITLE_ALIGN}};
+    opacity: 0;
+  }
+  .title.show { opacity: 1; }
+  .title .eyebrow {
+    font: 500 10px/1 var(--sans); letter-spacing: 0.5em; text-transform: uppercase;
+    color: var(--ink-dim); margin-bottom: 1.6em;
+    transform: translateY(8px); transition: transform 1.6s cubic-bezier(.2,.7,.2,1), opacity 1.6s; opacity: 0;
+  }
+  .title h1 {
+    font: italic 300 clamp(34px, 4.4vw, 76px)/1.02 var(--serif);
+    letter-spacing: 0.01em;
+    color: #fff;
+    text-shadow: 0 0 40px var(--accent), 0 0 2px rgba(255,255,255,0.4);
+  }
+  .title h1 span { display: inline-block; opacity: 0; filter: blur(10px); transform: translateY(14px); transition: opacity 1.4s ease, filter 1.4s ease, transform 1.6s cubic-bezier(.2,.7,.2,1); }
+  .title.show h1 span, .title.show .eyebrow { opacity: 1; filter: blur(0); transform: none; }
+  .title .rule { width: 42px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin: 1.6em {{RULE_MARGIN}}; opacity: 0.9; }
+  .title .to { font: 400 clamp(13px, 1vw, 16px)/1.6 var(--sans); letter-spacing: 0.32em; color: var(--ink); text-shadow: 0 2px 14px rgba(0,0,0,0.85); }
+  .title .poem {
+    margin-top: 1.1em; font: 300 clamp(12px, 0.85vw, 14px)/2.05 var(--sans); letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.72); white-space: pre-line; min-height: 6.2em; transition: opacity 1s ease, filter 1s ease;
+    text-shadow: 0 2px 16px rgba(0,0,0,0.92), 0 0 24px rgba(0,0,0,0.65);
+  }
+  .title .poem.out { opacity: 0; filter: blur(6px); }
+
+  /* —— date stamp —— */
+  .stamp {
+    right: clamp(20px, 3.2vw, 56px); top: clamp(20px, 4vh, 52px);
+    font: 500 10px/1 var(--sans); letter-spacing: 0.45em; color: rgba(255,255,255,0.35); text-transform: uppercase;
+  }
+
+  /* —— dock —— */
+  .dock {
+    position: fixed; z-index: 3; left: 50%; bottom: clamp(16px, 3vh, 34px); transform: translateX(-50%);
+    display: flex; gap: 4px; padding: 5px; border-radius: 999px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    opacity: 0; transition: opacity .6s ease;
+  }
+  body.active .dock, .dock:hover { opacity: 1; }
+  .dock button {
+    all: unset; cursor: pointer; width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center; color: rgba(255,255,255,0.7); transition: background .25s, color .25s;
+  }
+  .dock button:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .dock button.on { color: var(--accent-soft); }
+  .dock svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .hint { position: fixed; z-index: 3; left: 50%; bottom: calc(clamp(16px, 3vh, 34px) + 54px); transform: translateX(-50%);
+    font: 400 10px/1 var(--sans); letter-spacing: .35em; color: rgba(255,255,255,.3); opacity: 0; transition: opacity .6s; white-space: nowrap; pointer-events: none; }
+  body.active .hint { opacity: 1; }
+
+  body.clean .layer { opacity: 0 !important; }
+
+{{EXTRA_CSS}}
+
+  @media (max-width: 760px) {
+    .code { display: none; }
+    .title { left: 50% !important; right: auto !important; top: auto !important; bottom: 13vh !important; transform: translateX(-50%) !important; width: 86vw !important; text-align: center !important; }
+    .title .rule { margin: 1.4em auto !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div class="layer code" id="code"><div class="file" id="file"></div><div id="codeBody"></div></div>
+<div class="layer stamp" id="stamp"></div>
+
+<div class="layer title" id="title">
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1 id="headline"></h1>
+  <div class="rule"></div>
+  <div class="to" id="to"></div>
+  <div class="poem" id="poem"></div>
+</div>
+
+<div class="hint">拖拽旋转 · 滚轮缩放 · H 隐藏文字</div>
+<div class="dock">
+  <button id="bMusic" title="音乐"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+  <button id="bReplay" title="重播 (R)"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+  <button id="bName" title="署名"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+  <button id="bClean" title="隐藏文字 (H)"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button id="bFull" title="全屏 (F)"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+</div>
+
+<script>
+{{ENGINE}}
+</script>
+<script>
+{{SCENE}}
+</script>
+<script>
+{{UI}}
+</script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LUMEN · 浪漫粒子星海作品集</title>
+<style>
+  :root {
+    --serif: "Cormorant Garamond", "Playfair Display", "Didot", "Georgia", "Noto Serif SC", "Songti SC", serif;
+    --sans: "Helvetica Neue", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Consolas, monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #050508;
+    color: rgba(255, 255, 255, 0.9);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .bg-glow {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 65% 45% at 20% 10%, rgba(180, 70, 140, 0.10), transparent 70%),
+      radial-gradient(ellipse 55% 45% at 85% 20%, rgba(60, 140, 240, 0.10), transparent 70%),
+      radial-gradient(ellipse 50% 45% at 50% 95%, rgba(210, 145, 55, 0.08), transparent 70%);
+  }
+  .wrap {
+    position: relative; z-index: 1;
+    max-width: 1180px; margin: 0 auto;
+    padding: clamp(44px, 7vh, 84px) clamp(20px, 4vw, 48px) 72px;
+  }
+  header {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    margin-bottom: clamp(36px, 6vh, 60px);
+  }
+  .kicker {
+    font: 500 10px/1 var(--sans); letter-spacing: 0.55em; text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.42); margin-bottom: 18px;
+  }
+  h1 {
+    font: italic 300 clamp(36px, 5vw, 64px)/1.08 var(--serif);
+    letter-spacing: 0.02em; color: #fff;
+    text-shadow: 0 0 42px rgba(255, 200, 230, 0.22);
+    margin-bottom: 16px;
+  }
+  .lead {
+    font: 300 14px/1.9 var(--sans); letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.52); max-width: 600px;
+  }
+
+  .to-bar {
+    margin-top: 30px;
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 6px 8px 6px 20px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(16px);
+  }
+  .to-bar label {
+    font: 400 11px/1 var(--sans); letter-spacing: 0.25em; text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.48);
+  }
+  .to-bar input {
+    background: transparent; border: none; outline: none;
+    color: #fff; font: 400 13px/1 var(--sans); letter-spacing: 0.08em;
+    width: 170px; padding: 6px 8px;
+  }
+  .to-bar input::placeholder { color: rgba(255, 255, 255, 0.26); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    position: relative; display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 236px; padding: 28px 26px 24px; border-radius: 18px;
+    text-decoration: none; color: inherit;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    transition: transform 0.45s cubic-bezier(.2,.7,.2,1), border-color 0.45s, background 0.45s;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: var(--aura); opacity: 0.55; transition: opacity 0.45s;
+  }
+  .card::after {
+    content: ""; position: absolute; left: 26px; right: 26px; top: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line), transparent);
+    opacity: 0.65;
+  }
+  .card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .card:hover::before { opacity: 0.9; }
+
+  .meta {
+    position: relative; display: flex; justify-content: space-between; align-items: center;
+    font: 500 10px/1 var(--sans); letter-spacing: 0.35em; text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45); margin-bottom: 22px;
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--line); box-shadow: 0 0 12px var(--line);
+  }
+  .en {
+    position: relative;
+    font: italic 300 28px/1.1 var(--serif); color: #fff; margin-bottom: 6px;
+  }
+  .zh {
+    position: relative;
+    font: 400 14px/1.4 var(--sans); letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.82); margin-bottom: 12px;
+  }
+  .desc {
+    position: relative;
+    font: 300 12.5px/1.8 var(--sans); color: rgba(255, 255, 255, 0.52);
+    margin-bottom: 24px;
+  }
+  .foot {
+    position: relative; display: flex; justify-content: space-between; align-items: center;
+    padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font: 400 11px/1 var(--mono); color: rgba(255, 255, 255, 0.42);
+  }
+  .enter {
+    font-family: var(--sans); letter-spacing: 0.24em; text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.8); transition: transform 0.3s;
+  }
+  .card:hover .enter { transform: translateX(4px); color: #fff; }
+
+  footer {
+    margin-top: 52px; text-align: center;
+    font: 300 11.5px/2 var(--sans); letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.32);
+  }
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="wrap">
+  <header>
+    <div class="kicker">WEBGL HDR · INTERACTIVE COLLECTION</div>
+    <h1>Lumen &amp; Cosmos</h1>
+    <p class="lead">
+      5 款 WebGL HDR 辉光 3D 粒子艺术页 · 每页均为离线单文件 HTML，支持拖拽视角、滚轮缩放、自定义署名与合成器八音盒
+    </p>
+    <div class="to-bar">
+      <label for="toInput">TO</label>
+      <input id="toInput" type="text" placeholder="输入收件人名字..." />
+    </div>
+  </header>
+
+  <main class="grid">
+    <a class="card" data-href="01-粉樱粒子圣诞树.html" href="01-粉樱粒子圣诞树.html"
+       style="--line:#ff8ec6; --aura:radial-gradient(circle at 88% 14%, rgba(255,120,185,0.22), transparent 58%);">
+      <div>
+        <div class="meta"><span>NO. 01 · SILENT LAKE</span><span class="dot"></span></div>
+        <div class="en">Merry Christmas</div>
+        <div class="zh">粉樱湖畔圣诞树</div>
+        <p class="desc">星光掠湖点燃涟漪光环，36,000 颗樱粉粒子与红宝石珠饰逐层绽放，湖面实时镜面波纹倒影。</p>
+      </div>
+      <div class="foot"><span>noel.js</span><span class="enter">进入 →</span></div>
+    </a>
+
+    <a class="card" data-href="02-璀璨星河与星球.html" href="02-璀璨星河与星球.html"
+       style="--line:#63c6ff; --aura:radial-gradient(circle at 88% 14%, rgba(75,180,255,0.22), transparent 58%);">
+      <div>
+        <div class="meta"><span>NO. 02 · EVENT HORIZON</span><span class="dot"></span></div>
+        <div class="en">Beyond the Stars</div>
+        <div class="zh">璀璨星河与星球</div>
+        <p class="desc">全屏着色器渲染云海蔚蓝地平线与瑞利大气弧光，42,000 颗吸积盘星云粒子、脉冲星喷流与流星划空。</p>
+      </div>
+      <div class="foot"><span>galaxy_horizon.py</span><span class="enter">进入 →</span></div>
+    </a>
+
+    <a class="card" data-href="03-极光冰晶圣诞树.html" href="03-极光冰晶圣诞树.html"
+       style="--line:#5effde; --aura:radial-gradient(circle at 88% 14%, rgba(65,245,210,0.20), transparent 58%);">
+      <div>
+        <div class="meta"><span>NO. 03 · 68°N ARCTIC</span><span class="dot"></span></div>
+        <div class="en">Winter Aurora</div>
+        <div class="zh">极光冰晶圣诞树</div>
+        <p class="desc">实时流动的翡翠北极光幕帘下，六瓣雪晶构型的冰蓝粒子树、六角霜环与冰湖倒影清澈共生。</p>
+      </div>
+      <div class="foot"><span>aurora_winter.js</span><span class="enter">进入 →</span></div>
+    </a>
+
+    <a class="card" data-href="04-流金星尘圣诞树.html" href="04-流金星尘圣诞树.html"
+       style="--line:#ffca6b; --aura:radial-gradient(circle at 88% 14%, rgba(255,190,85,0.22), transparent 58%);">
+      <div>
+        <div class="meta"><span>NO. 04 · HAUTE LUMIÈRE</span><span class="dot"></span></div>
+        <div class="en">Golden Eve</div>
+        <div class="zh">鎏金黑曜圣诞树</div>
+        <p class="desc">香槟金与黑曜石高定配色，双螺旋液态流金丝带环绕，缀以红宝石、祖母绿珠饰与升腾金色星火。</p>
+      </div>
+      <div class="foot"><span>golden_eve.js</span><span class="enter">进入 →</span></div>
+    </a>
+
+    <a class="card" data-href="05-星云爱心与星环.html" href="05-星云爱心与星环.html"
+       style="--line:#e08cff; --aura:radial-gradient(circle at 88% 14%, rgba(215,120,255,0.22), transparent 58%);">
+      <div>
+        <div class="meta"><span>NO. 05 · ORBITAL PULSE</span><span class="dot"></span></div>
+        <div class="en">Starlight Heart</div>
+        <div class="zh">星云爱心与星环</div>
+        <p class="desc">深空紫粉体积星云背景中，34,000 颗粒子随真实双拍心跳跳动，外圈环绕三层倾斜土星星环。</p>
+      </div>
+      <div class="foot"><span>heartbeat_cosmos.js</span><span class="enter">进入 →</span></div>
+    </a>
+  </main>
+
+  <footer>
+    快捷键：H 隐藏/显示文字（纯净录屏） · R 重播开场动画 · M 轻音乐开关 · F 全屏
+  </footer>
+</div>
+<script>
+  const inp = document.getElementById('toInput');
+  const cards = document.querySelectorAll('.card');
+  try { const saved = localStorage.getItem('xmas_to'); if (saved) inp.value = saved; } catch (_) {}
+  function sync() {
+    const v = inp.value.trim();
+    try { if (v) localStorage.setItem('xmas_to', v); } catch (_) {}
+    cards.forEach(c => { c.href = v ? `${c.dataset.href}?to=${encodeURIComponent(v)}` : c.dataset.href; });
+  }
+  inp.addEventListener('input', sync);
+  sync();
+</script>
+</body>
+</html>
